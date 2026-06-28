@@ -1,0 +1,39 @@
+services:
+  h-ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: h-ui-custom:local
+    container_name: h-ui
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    environment:
+      HUI_DATA: "/h-ui/"
+      HUI_PANEL_PORT: "${HUI_PANEL_PORT:-19867}"
+      HUI_WEB_CONTEXT: "${HUI_WEB_CONTEXT:-/}"
+      HYSTERIA2_AUTO_CONFIG: "${HYSTERIA2_AUTO_CONFIG:-1}"
+      HYSTERIA2_FORCE_CONFIG: "${HYSTERIA2_FORCE_CONFIG:-0}"
+      HYSTERIA2_ENABLE: "${HYSTERIA2_ENABLE:-1}"
+      HYSTERIA2_LISTEN: "${HYSTERIA2_LISTEN:-:443}"
+      HYSTERIA2_TRAFFIC_STATS_LISTEN: "${HYSTERIA2_TRAFFIC_STATS_LISTEN:-127.0.0.1:7654}"
+      HYSTERIA2_SELF_SIGNED_CERT: "${HYSTERIA2_SELF_SIGNED_CERT:-1}"
+      HYSTERIA2_TLS_CERT: "${HYSTERIA2_TLS_CERT:-/h-ui/bin/selfsigned.crt}"
+      HYSTERIA2_TLS_KEY: "${HYSTERIA2_TLS_KEY:-/h-ui/bin/selfsigned.key}"
+      HYSTERIA2_CERT_CN: "${HYSTERIA2_CERT_CN:-bing.com}"
+      HYSTERIA2_OBFS_PASSWORD: "${HYSTERIA2_OBFS_PASSWORD:-}"
+      HYSTERIA2_BANDWIDTH_UP: "${HYSTERIA2_BANDWIDTH_UP:-}"
+      HYSTERIA2_BANDWIDTH_DOWN: "${HYSTERIA2_BANDWIDTH_DOWN:-}"
+      SUBSCRIPTION_PUBLIC_HOST: "${SUBSCRIPTION_PUBLIC_HOST:-}"
+      SUBSCRIPTION_SNI: "${SUBSCRIPTION_SNI:-bing.com}"
+      SUBSCRIPTION_SKIP_CERT_VERIFY: "${SUBSCRIPTION_SKIP_CERT_VERIFY:-1}"
+      HYSTERIA2_CONFIG_REMARK: "${HYSTERIA2_CONFIG_REMARK:-hysteria2-node}"
+    ports:
+      - "${HUI_PANEL_PORT:-19867}:${HUI_PANEL_PORT:-19867}/tcp"
+      - "${HYSTERIA2_UDP_PORT:-443}:${HYSTERIA2_UDP_PORT:-443}/udp"
+    volumes:
+      - ./h-ui-data/bin:/h-ui/bin
+      - ./h-ui-data/data:/h-ui/data
+      - ./h-ui-data/export:/h-ui/export
+      - ./h-ui-data/logs:/h-ui/logs
+    command: ["./h-ui", "-p", "${HUI_PANEL_PORT:-19867}"]
